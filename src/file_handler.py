@@ -23,8 +23,6 @@ def workspace_validator():
     if not_found:
         create_workspace(not_found, root)
 
-    return
-
 def create_workspace(not_found, root):
 
     try:
