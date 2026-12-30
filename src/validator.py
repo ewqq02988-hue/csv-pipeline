@@ -2,10 +2,9 @@ from decimal import Decimal
 import datetime as dt
 import re
 
-def validator(file):
-    valid_rows = []
-    invalid_rows = []
-    headers = [
+def validate_headers(headers: list[str]) -> dict[str, str] | None:
+
+    valid_headers: = {
             "order_id",
             "order_date",
             "customer_id",
@@ -17,9 +16,49 @@ def validator(file):
             "delivery_days",
             "returned",
             "rating"
-            ]
+            }
+    
+    invalid_headers: list[str] = find_invalid_headers(headers, valid_headers)
+    missing_headers: list[str] = find_missing_headers(headers, valid_headers)
+    duplicate_headers: list[str] = find_duplicate_headers(headers, valid_headers)
 
-    file_columns = file[0].keys()
+    header_errors: dict[str,list[str] | None] = {}
+
+    if invalid_headers:
+        header_errors["invalid"] = invalid_headers
+    if missing_headers:
+        header_errors["missing"] = missing_headers
+    if duplicate_headers:
+        header_errors["duplicate"] = duplicate_headers
+
+    return header_errors
+
+def find_invalid_headers(headers: list[str],
+                         valid_headers: set[str]
+                         ) -> list[str]:
+        return header for header in headers if header not in valid_headers
+
+def find_missing_headers(headers: list[str],
+                         valid_headers: set[str]
+                         ) -> list[str]:
+        return header for header in valid_headers if header not in headers
+
+def find_duplicate_headers(headers: list[str]) -> list[str]:
+    duplicate_headers: list[str] = []
+    seen = set()
+    for header in headers:
+        if header not in seen:
+            seen.add(header)
+            continue
+        duplicate_headers.append(header)
+    return duplicate_headers
+
+def validate_rows(file: 
+                  list[dict[str, str]]
+                  ) -> tuple[list[dict[str, str]], list[dict[str,str]]]:
+
+    valid_row: list[dict[str, str]] = []
+    invalid_rows: list[dict[str, str]] = []
     
     for row in file:
         if not validate_order_id(row["order_id"]):
@@ -90,10 +129,10 @@ def validator(file):
 
     return valid_rows, invalid_rows
 
-def validate_order_id(order_id):
+def validate_order_id(order_id: str) -> bool:
     return bool(re.fullmatch(r"SN\d{6}", order_id.strip(), re.IGNORECASE))
 
-def validate_order_date(order_date):
+def validate_order_date(order_date: str) -> bool:
 
     date_formats = [
             "%m/%d/%Y",
@@ -110,10 +149,10 @@ def validate_order_date(order_date):
 
     return False
 
-def validate_customer_id(customer_id):
+def validate_customer_id(customer_id: str) -> bool:
     return bool(re.fullmatch(r"C\d{4}", customer_id.strip(), re.IGNORECASE))
 
-def validate_country(country):
+def validate_country(country: str) -> bool:
     countries = [
             "unitedstates",
             "us",
@@ -146,7 +185,7 @@ def validate_country(country):
     return country.strip().lower() in countries
 
 
-def validate_currency(currency):
+def validate_currency(currency: str) -> bool:
     currencies = [
             "usd",
             "gbp",
@@ -162,7 +201,7 @@ def validate_currency(currency):
             
     
 
-def validate_product_category(product_category):
+def validate_product_category(product_category: str) -> bool:
     categories = [
             "beauty",
             "books",
@@ -174,29 +213,29 @@ def validate_product_category(product_category):
             ]
     return product_category.strip().lower() in categories
 
-def validate_items(items):
+def validate_items(items: str) -> bool:
     try:
         return int(items.strip()) > 0
     except:
         return False
 
-def validate_order_total(order_total):
+def validate_order_total(order_total: str) -> bool:
     try:
         return Decimal(order_total.strip()) > 0
     except:
         return False
 
-def validate_delivery_days(delivery_days):
+def validate_delivery_days(delivery_days: str) -> bool:
     try:
         return int(delivery_days.strip()) > 0
     except:
         return False
 
-def validate_returned(returned):
+def validate_returned(returned: str) -> bool:
     valid_returned = [ "yes", "no", 'y', 'n'] 
     return returned.strip().lower() in valid_returned
 
-def validate_rating(rating):
+def validate_rating(rating: str) -> bool:
     try:
         rating = int(rating.strip())
     except:
@@ -204,7 +243,7 @@ def validate_rating(rating):
     
     return rating >= 1 and rating <= 5
 
-def check_blank(value):
+def check_blank(value: str) -> bool:
     return value.strip() == ''
 
 if __name__ == "__main__":
@@ -223,4 +262,19 @@ if __name__ == "__main__":
     "rating": "3"
     },
     ]
-    print(validator(file))
+    print(validate_rows(file))
+    headers = [
+            "order_id",
+            "order_date",
+            "customer_id",
+            "country",
+            "currency",
+            "product_category",
+            "items",
+            "order_total",
+            "delivery_days",
+            "returned",
+            "rating",
+            "rating"
+            ]
+    print(validate_headers(headers))

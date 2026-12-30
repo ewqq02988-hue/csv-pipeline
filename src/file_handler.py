@@ -1,8 +1,7 @@
 from pathlib import Path
 import csv
 
-def workspace_validator():
-    valid = True
+def workspace_validator() -> None:
     root = Path(__file__).resolve().parent.parent
     workspace_layout = [
             "data",
@@ -12,7 +11,7 @@ def workspace_validator():
             "output/rejected",
             "logs"
             ]
-    not_found = []
+    not_found: list[str] = []
     
     for folder in workspace_layout:
         folder_check = root / folder
@@ -23,7 +22,7 @@ def workspace_validator():
     if not_found:
         create_workspace(not_found, root)
 
-def create_workspace(not_found, root):
+def create_workspace(not_found: list[str], root: Path) -> None:
 
     try:
         for folder in not_found:
@@ -41,32 +40,29 @@ def create_workspace(not_found, root):
         raise
 
 
-def find_raw_data():
+def find_raw_data() -> None:
 
     file_path = Path(__file__).resolve().parent.parent / "data" / "input"
     csv_raw = list(file_path.rglob("*.csv"))
-    exists = False
 
-    if csv_raw:
-        return True
+    return csv_raw
 
-    print("No csv files found inside the input directory")
-    return False
+def open_raw_files() -> list[dict[str, str | list[str] | list[dict[str, str]]]]
 
-def open_raw_files():
     csv_raw = []
     file_path = Path(__file__).resolve().parent.parent / "data" / "input"
     raw_data = list(file_path.rglob("*.csv"))
 
     for file in raw_data:
-       file_dict = {}
-       with open(file, 'r') as f:
-           records = list(csv.DictReader(f))
-           file_dict["name"] = file.name
-           file_dict["records"] = records
-           csv_raw.append(file_dict)
+        file_dict = {}
+        with open(file, 'r') as f:
+            records = csv.DictReader(f)
+            file_dict["name"] = file.name
+            file_dict["records"] = list(records)
+            file_dict["headers"] = records.fieldnames or []
+            csv_raw.append(file_dict)
     
     return csv_raw
 
 if __name__ == "__main__": 
-    print(open_raw_files())
+    open_raw_files()
