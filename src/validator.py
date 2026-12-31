@@ -2,6 +2,21 @@ from decimal import Decimal
 import datetime as dt
 import re
 
+def validate_files(files):
+    
+    invalid_files = []
+    valid_files = []
+
+    for file in files:
+        if not file["records"] or not file["header"]:
+            invalid_files.append(file)
+            continue
+
+        valid_files.append(file)
+
+    return valid_files, invalid_files
+        
+
 def validate_headers(headers: list[str]) -> dict[str, str] | None:
 
     valid_headers: = {
@@ -60,6 +75,8 @@ def validate_rows(file:
     valid_row: list[dict[str, str]] = []
     invalid_rows: list[dict[str, str]] = []
     
+    file, duplicated_rows = check_duplicate(file)
+
     for row in file:
         if not validate_order_id(row["order_id"]):
             if check_blank(row["order_id"]):
@@ -246,6 +263,28 @@ def validate_rating(rating: str) -> bool:
 def check_blank(value: str) -> bool:
     return value.strip() == ''
 
+def check_duplicate(file):
+
+    duplicate_rows = set()
+    seen = set()
+
+    for row in file:
+        if row["order_id"] in seen:
+            duplicate_rows.add(row)
+        else:
+            seen.add(row["order_id"])
+
+    invalid_rows = []
+    valid_rows = []
+
+    for row in file:
+        if row["order_id"] in duplicated_rows:
+            invalid_rows.append(row)
+        else:
+            valid_rows.append(row)
+
+    return valid_rows, invalid_rows
+        
 if __name__ == "__main__":
     file = [
         {

@@ -47,7 +47,7 @@ def find_raw_data() -> None:
 
     return csv_raw
 
-def open_raw_files() -> list[dict[str, str | list[str] | list[dict[str, str]]]]
+def open_raw_files() -> list[dict[str, str | list[str] | list[dict[str, str]]]]:
 
     csv_raw = []
     file_path = Path(__file__).resolve().parent.parent / "data" / "input"
@@ -65,4 +65,4 @@ def open_raw_files() -> list[dict[str, str | list[str] | list[dict[str, str]]]]
     return csv_raw
 
 if __name__ == "__main__": 
-    open_raw_files()
+    print(open_raw_files())
