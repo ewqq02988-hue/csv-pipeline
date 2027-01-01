@@ -197,7 +197,6 @@ def validate_country(country: str) -> bool:
             "nga"
             ]
     country = country.replace('.', '')
-    country = country.replace('-', '')
     country = country.replace(' ', '')
     return country.strip().lower() in countries
 
@@ -212,7 +211,6 @@ def validate_currency(currency: str) -> bool:
             "ngn"
             ]
     currency = currency.replace('.', '')
-    currency = currency.replace('-', '')
     currency = currency.replace(' ', '')
     return currency.strip().lower() in currencies
             
